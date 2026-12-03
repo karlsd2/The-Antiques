@@ -1,11 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
 import { Icon } from '../Icon';
 import { ConversationAvatar } from './ConversationAvatar';
-import type { Conversation, Role, Page, Product } from '../../types';
+import type { Conversation, UserRole, Page, Product } from '../../types';
 
 interface ChatHeaderProps {
   conversation: Conversation;
-  role: Role;
+  role: UserRole;
   onNavigate: (page: Page, product?: Product) => void;
   onDeleteConversation: () => void;
 }

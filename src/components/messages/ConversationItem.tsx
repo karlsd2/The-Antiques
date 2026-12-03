@@ -1,9 +1,9 @@
 import { ConversationAvatar } from './ConversationAvatar';
-import type { Conversation, Role } from '../../types';
+import type { Conversation, UserRole } from '../../types';
 
 interface ConversationItemProps {
   conversation: Conversation;
-  role: Role;
+  role: UserRole;
   isActive: boolean;
   onClick: () => void;
 }

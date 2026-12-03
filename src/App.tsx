@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useAuth, type Profile, type Role } from "./hooks/useAuth";
+import { useAuth, type Profile, type UserRole } from "./hooks/useAuth";
 import { useProducts, useCategories } from "./hooks/useProducts";
 import { useWishlist } from "./hooks/useWishlist";
 import { useCart } from "./hooks/useCart";
@@ -29,12 +29,13 @@ import { SellerProfile } from "./pages/seller/SellerProfile";
 import { SellerShop } from "./pages/SellerShop";
 import { Wallet } from "./pages/seller/Wallet";
 import { AdminPayouts } from "./pages/admin/AdminPayouts";
+import { PaymentSettings } from "./pages/admin/PaymentSettings";
 
 // Page sets for role-based access control (defined outside component to avoid recreation)
 const publicPages: Set<Page> = new Set(["landing", "shop", "product", "login", "register", "forgot"]);
 const buyerPages: Set<Page> = new Set(["home", "shop", "product", "wishlist", "cart", "checkout", "confirmation", "orders", "profile", "messages", "seller-shop"]);
 const sellerPages: Set<Page> = new Set(["dashboard", "products", "messages", "seller-orders", "sales", "seller-profile", "wallet"]);
-const adminPages: Set<Page> = new Set(["admin-payouts"]);
+const adminPages: Set<Page> = new Set(["admin-payouts", "admin-payment-settings"]);
 const authPages: Set<Page> = new Set(["login", "register", "forgot"]);
 
 export default function App() {
@@ -81,7 +82,7 @@ export default function App() {
   // Orders hook
   const { createOrder } = useOrders(user?.id || null, false);
 
-  const role = profile?.role || "buyer";
+  const role: UserRole = profile?.role || "buyer";
 
   const navigate = (destination: Page, product?: Product, sellerId?: string, conversationId?: string) => {
     // Guest protection: redirect to login when trying to access authenticated-only pages
@@ -349,6 +350,8 @@ export default function App() {
     content = <Wallet />;
   } else if (page === "admin-payouts") {
     content = <AdminPayouts />;
+  } else if (page === "admin-payment-settings") {
+    content = <PaymentSettings />;
   } else {
     content = <Auth mode={page as "login" | "register" | "forgot"} navigate={navigate} onLogin={handleLogin} />;
   }

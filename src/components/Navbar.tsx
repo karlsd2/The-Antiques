@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Icon } from './Icon';
-import type { Role, Page } from '../types';
+import type { UserRole, Page } from '../types';
 
 export function Navbar({
   role,
@@ -10,7 +10,7 @@ export function Navbar({
   onLogout,
   isGuest,
 }: {
-  role: Role;
+  role: UserRole;
   page: Page;
   cartCount: number;
   onNavigate: (page: Page) => void;
@@ -22,7 +22,7 @@ export function Navbar({
   const logoutButtonRef = useRef<HTMLDivElement>(null);
   const buyerNav: [string, Page][] = [["Home", "home"], ["Shop", "shop"], ["Wishlist", "wishlist"], ["Messages", "messages"], ["Orders", "orders"]];
   const sellerNav: [string, Page][] = [["Dashboard", "dashboard"], ["Products", "products"], ["Messages", "messages"], ["Orders", "seller-orders"], ["Sales", "sales"], ["Wallet", "wallet"]];
-  const adminNav: [string, Page][] = [["Payouts", "admin-payouts"]];
+  const adminNav: [string, Page][] = [["Payouts", "admin-payouts"], ["Payment Settings", "admin-payment-settings"]];
   const guestNav: [string, Page][] = [["Shop", "shop"]];
   const nav = isGuest ? guestNav : (role === "buyer" ? buyerNav : role === "admin" ? adminNav : sellerNav);
 

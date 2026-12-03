@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Icon } from '../components/Icon';
 import { money } from '../lib/utils';
+import { supabase } from '../lib/supabase';
 import type { Page, Product } from '../types';
 import type { CartItem } from '../hooks/useCart';
 
@@ -34,12 +35,35 @@ const NAGA_CITY_BARANGAYS = [
   'Triangulo',
 ];
 
-export function Checkout({ items, cartItems, navigate, onSubmitOrder, isProcessing, buyNowProduct, setBuyNowProduct }: { items: Product[]; cartItems: CartItem[]; navigate: (page: Page) => void; onSubmitOrder: (formData: FormData) => Promise<void>; isProcessing: boolean; buyNowProduct?: Product | null; setBuyNowProduct?: (product: Product | null) => void }) {
+export function Checkout({ items, cartItems, navigate, onSubmitOrder, isProcessing, buyNowProduct, setBuyNowProduct }: { items: Product[]; cartItems: CartItem[]; navigate: (page: Page) => void; onSubmitOrder: (formData: FormData, paymentMethod: string, gcashReferenceNumber: string) => Promise<void>; isProcessing: boolean; buyNowProduct?: Product | null; setBuyNowProduct?: (product: Product | null) => void }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [paymentMethod, setPaymentMethod] = useState<'COD' | 'GCash'>('COD');
   const [gcashReferenceNumber, setGcashReferenceNumber] = useState('');
+  const [gcashQrCodeUrl, setGcashQrCodeUrl] = useState<string>('');
+
+  useEffect(() => {
+    fetchGcashQrCode();
+  }, []);
+
+  async function fetchGcashQrCode() {
+    try {
+      const { data, error } = await supabase
+        .from('payment_settings')
+        .select('setting_value')
+        .eq('setting_key', 'gcash_qr_code_url')
+        .single();
+
+      if (error && error.code !== 'PGRST116') {
+        console.error('Error fetching GCash QR code:', error);
+      }
+
+      setGcashQrCodeUrl(data?.setting_value || '');
+    } catch (err) {
+      console.error('Error fetching GCash QR code:', err);
+    }
+  }
 
   // Clear buyNowProduct when navigating away
   const handleNavigate = (page: Page) => {
@@ -277,35 +301,54 @@ export function Checkout({ items, cartItems, navigate, onSubmitOrder, isProcessi
             <div className="gcash-payment-box">
               <div className="gcash-header">
                 <strong>GCash Payment</strong>
-                <span className="demo-badge">DEMO ONLY</span>
+                <span className="info-badge">Manual Payment</span>
               </div>
-              <div className="gcash-qr-placeholder">
-                <Icon name="smartphone" size={48} />
-                <div className="qr-label">
-                  <strong>DEMO ONLY</strong>
-                  <small>NOT A REAL PAYMENT QR CODE</small>
+              {gcashQrCodeUrl ? (
+                <div className="gcash-qr-display">
+                  <img
+                    src={gcashQrCodeUrl}
+                    alt="GCash QR Code"
+                    style={{
+                      maxWidth: '250px',
+                      border: '2px solid var(--line)',
+                      borderRadius: '8px',
+                      padding: '1rem',
+                      backgroundColor: 'white',
+                      display: 'block',
+                      margin: '0 auto'
+                    }}
+                  />
                 </div>
-              </div>
+              ) : (
+                <div className="gcash-qr-placeholder">
+                  <Icon name="smartphone" size={48} />
+                  <div className="qr-label">
+                    <strong>QR Code Not Available</strong>
+                    <small>Contact admin to set up GCash payment</small>
+                  </div>
+                </div>
+              )}
               <div className="gcash-instructions">
                 <h4>Payment Instructions:</h4>
                 <ol>
                   <li>Open your GCash app</li>
-                  <li>Scan the QR code (demo placeholder)</li>
+                  <li>Scan the QR code above</li>
                   <li>Enter the amount: <strong>{money(total)}</strong></li>
                   <li>Complete the payment</li>
-                  <li>Enter the reference number below (optional for demo)</li>
+                  <li>Enter the reference number below</li>
                 </ol>
               </div>
               <label className="wide">
-                GCash Reference Number (Optional for demo)
+                GCash Reference Number
                 <input
                   type="text"
                   value={gcashReferenceNumber}
                   onChange={(e) => setGcashReferenceNumber(e.target.value)}
                   placeholder="Enter reference number from GCash"
                   maxLength={16}
+                  required
                 />
-                <small>This is for demonstration purposes only. Do not use real payment references.</small>
+                <small>Enter the reference number from your GCash payment confirmation.</small>
               </label>
             </div>
           )}

@@ -1,11 +1,11 @@
 import { Icon } from '../Icon';
 import { ConversationList } from './ConversationList';
-import type { Conversation, Role } from '../../types';
+import type { Conversation, UserRole } from '../../types';
 
 interface ConversationPanelProps {
   conversations: Conversation[];
   activeId: string | undefined;
-  role: Role;
+  role: UserRole;
   search: string;
   onSearchChange: (value: string) => void;
   onConversationSelect: (id: string) => void;

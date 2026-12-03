@@ -6,7 +6,7 @@ import { useConversations } from '../hooks/useConversations';
 import { useMessages } from '../hooks/useMessages';
 import { supabase } from '../lib/supabase';
 import '../components/messages/Messages.css';
-import type { Page, Product, Role, ChatMessage, Conversation } from '../types';
+import type { Page, Product, UserRole, ChatMessage, Conversation } from '../types';
 
 export function Messages({
   role,
@@ -14,7 +14,7 @@ export function Messages({
   products = [],
   conversationId: initialConversationId,
 }: {
-  role: Role;
+  role: UserRole;
   navigate: (page: Page, product?: Product) => void;
   products?: Product[];
   conversationId?: string;
@@ -25,9 +25,10 @@ export function Messages({
   const [draft, setDraft] = useState('');
 
   // Fetch conversations from Supabase
+  // Admins don't participate in buyer-seller conversations, so only fetch for buyer/seller
   const { conversations, loading: conversationsLoading, error: conversationsError, refetch: refetchConversations } = useConversations(
     user?.id || null,
-    role
+    role === 'admin' ? 'buyer' : role // Fallback for type safety, though admins shouldn't access this page
   );
 
   // Set active conversation when conversationId prop changes

@@ -1,10 +1,10 @@
 import { ConversationItem } from './ConversationItem';
-import type { Conversation, Role } from '../../types';
+import type { Conversation, UserRole } from '../../types';
 
 interface ConversationListProps {
   conversations: Conversation[];
   activeId: string | undefined;
-  role: Role;
+  role: UserRole;
   onConversationSelect: (id: string) => void;
 }
 

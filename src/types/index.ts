@@ -2,7 +2,7 @@
 export * from './database';
 
 // Re-export auth types
-export type { UserRole as Role, Profile } from '../hooks/useAuth';
+export type { UserRole, Profile } from '../hooks/useAuth';
 
 export type Page =
   | "landing"
@@ -24,6 +24,7 @@ export type Page =
   | "seller-shop"
   | "wallet"
   | "admin-payouts"
+  | "admin-payment-settings"
   | "login"
   | "register"
   | "forgot";

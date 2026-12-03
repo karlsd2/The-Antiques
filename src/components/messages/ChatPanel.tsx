@@ -2,11 +2,11 @@ import { ChatHeader } from './ChatHeader';
 import { ChatProduct } from './ChatProduct';
 import { MessageThread } from './MessageThread';
 import { MessageComposer } from './MessageComposer';
-import type { Conversation, Page, ChatMessage, Role, Product } from '../../types';
+import type { Conversation, Page, ChatMessage, UserRole, Product } from '../../types';
 
 interface ChatPanelProps {
   conversation: Conversation;
-  role: Role;
+  role: UserRole;
   messages: ChatMessage[];
   draft: string;
   onDraftChange: (value: string) => void;
