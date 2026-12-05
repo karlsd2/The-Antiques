@@ -4,9 +4,10 @@ import { useProducts, useCategories } from "./hooks/useProducts";
 import { useWishlist } from "./hooks/useWishlist";
 import { useCart } from "./hooks/useCart";
 import { useOrders } from "./hooks/useOrders";
+import { useAdminTransactions } from "./hooks/useAdminTransactions";
 import { Navbar } from "./components/Navbar";
-import type { Page } from "./types";
-import type { Product } from "./types";
+import { money } from "./lib/utils";
+import type { Page, Product, Transaction } from "./types";
 
 // Page imports
 import { Landing } from "./pages/Landing";
@@ -47,6 +48,14 @@ export default function App() {
   const [lastOrder, setLastOrder] = useState<{ id: string; order_number: string } | null>(null);
   const [orderProcessing, setOrderProcessing] = useState(false);
   const [buyNowProduct, setBuyNowProduct] = useState<Product | null>(null);
+
+  // Fetch all transactions for admin view
+  const { transactions: purchases, refetchTransactions } = useAdminTransactions();
+
+  const recordOrder = (buyerName: string, items: Product[]) => {
+    // Refetch transactions to include the new order
+    refetchTransactions();
+  };
 
   // Navigate to appropriate page after auth loads
   useEffect(() => {
@@ -257,6 +266,32 @@ export default function App() {
       // Store order for confirmation page
       setLastOrder({ id: order.id, order_number: order.order_number });
 
+      // Record transaction for admin view
+      const buyerName = profile?.first_name && profile?.last_name
+        ? `${profile.first_name} ${profile.last_name}`
+        : "Unknown Buyer";
+      const orderedProducts = buyNowProduct
+        ? [buyNowProduct]
+        : cart.map(item => ({
+            id: item.product_id,
+            seller_id: item.products?.seller_id || '',
+            name: item.products?.name || '',
+            price: item.products?.price || 0,
+            category_id: item.products?.category_id || null,
+            category_name: item.products?.categories?.name || item.products?.category_name,
+            condition: item.products?.condition || 'Good',
+            year: item.products?.year || null,
+            verified: item.products?.verified || 'Pending',
+            stock: item.products?.stock || 0,
+            description: item.products?.description || null,
+            images: item.products?.images || [],
+            status: item.products?.status || 'active',
+            seller_name: item.products?.seller_name,
+            created_at: item.products?.created_at || '',
+            updated_at: item.products?.updated_at || '',
+          }));
+      recordOrder(buyerName, orderedProducts);
+
       // Clear cart after successful order (only for regular cart checkout)
       if (!buyNowProduct) {
         await clearCart();
@@ -349,7 +384,7 @@ export default function App() {
   } else if (page === "wallet") {
     content = <Wallet />;
   } else if (page === "admin-payouts") {
-    content = <AdminPayouts />;
+    content = <AdminPayouts purchases={purchases} />;
   } else if (page === "admin-payment-settings") {
     content = <PaymentSettings />;
   } else {

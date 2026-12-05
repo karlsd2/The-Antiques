@@ -1455,6 +1455,104 @@ footer > small { position: absolute; left: clamp(24px, 6vw, 88px); bottom: 25px;
   letter-spacing: .06em;
 }
 
+.admin-view-switcher {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.transaction-history {
+  padding: 20px;
+}
+
+.transaction-history .table-tools {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.transaction-history .tool-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.transaction-history .tool-field label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.transaction-history .tool-field input,
+.transaction-history .tool-field select {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 13px;
+  outline: 0;
+}
+
+.transaction-history .table-status {
+  margin: 16px 0;
+  font-size: 11px;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.transaction-table {
+  overflow-x: auto;
+}
+
+.transaction-row {
+  min-width: 900px;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 0.9fr 0.7fr 0.7fr;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+  font-size: 10px;
+}
+
+.transaction-head {
+  background: var(--cream);
+  color: var(--ink-soft);
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+}
+
+.transaction-head > div {
+  font-weight: 600;
+}
+
+.transaction-row > div strong {
+  display: block;
+}
+
+.transaction-row > div small {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 8px;
+}
+
+.transaction-row > div:nth-child(5) {
+  justify-self: end;
+  font-weight: 600;
+}
+
+.empty-state {
+  padding: 55px 20px;
+  color: var(--ink-soft);
+  text-align: center;
+  font-size: 11px;
+}
+
 /* Review Modal */
 .admin-review-modal {
   width: min(680px, 100%);

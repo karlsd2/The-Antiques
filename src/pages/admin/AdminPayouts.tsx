@@ -1,11 +1,14 @@
 import { useState, useEffect } from "react";
 import { Icon } from "../../components/Icon";
 import { SkeletonAdminPayoutRow } from "../../components/Skeleton";
+import { TransactionHistory } from "../../components/TransactionHistory";
 import { money } from "../../lib/utils";
 import { useAdminPayouts, type AdminPayout, type PayoutStatus } from "../../hooks/useAdminPayouts";
+import type { Transaction } from "../../types";
 
-export function AdminPayouts() {
+export function AdminPayouts({ purchases }: { purchases: Transaction[] }) {
   const { payouts, loading, updatePayoutStatus } = useAdminPayouts();
+  const [view, setView] = useState<"payouts" | "transactions">("payouts");
   const [filter, setFilter] = useState<"All" | PayoutStatus>("All");
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -67,15 +70,56 @@ export function AdminPayouts() {
       <div className="dashboard-title">
         <div>
           <span className="eyebrow">Admin finance desk</span>
-          <h1>Seller payouts</h1>
-          <p>Review withdrawal requests, verify account risk, and release seller funds.</p>
+          <h1>{view === "payouts" ? "Seller payouts" : "Marketplace transactions"}</h1>
+          <p>
+            {view === "payouts"
+              ? "Review withdrawal requests, verify account risk, and release seller funds."
+              : "See who bought and sold each item, alongside seller payouts."}
+          </p>
         </div>
-        <button className="button outline" onClick={exportPayouts}>
-          <Icon name="download" size={17} /> Export report
+        {view === "payouts" && (
+          <button className="button outline" onClick={exportPayouts}>
+            <Icon name="download" size={17} /> Export report
+          </button>
+        )}
+      </div>
+
+      <div className="admin-view-switcher">
+        <button
+          className={`button ${view === "payouts" ? "primary" : "outline"}`}
+          onClick={() => setView("payouts")}
+        >
+          Seller payouts
+        </button>
+        <button
+          className={`button ${view === "transactions" ? "primary" : "outline"}`}
+          onClick={() => setView("transactions")}
+        >
+          All transactions
         </button>
       </div>
 
-      {notice && (
+      {view === "transactions" ? (
+        <TransactionHistory
+          records={[
+            ...purchases,
+            ...payouts.map(
+              (payout): Transaction => ({
+                id: payout.id,
+                kind: "Payout",
+                description: "Withdrawal request",
+                buyer: "",
+                seller: payout.seller,
+                date: payout.requested,
+                amount: money(payout.amount),
+                status: payout.status,
+              })
+            ),
+          ]}
+        />
+      ) : (
+        <>
+          {notice && (
         <div className="wallet-notice">
           <Icon name="check" size={17} />
           <span>{notice}</span>
@@ -200,6 +244,8 @@ export function AdminPayouts() {
           </div>
         )}
       </section>
+      </>
+      )}
 
       {selected && (
         <div className="modal-backdrop" onClick={() => setSelectedId(null)}>

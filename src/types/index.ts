@@ -81,3 +81,14 @@ export type Conversation = {
   unread_count: number;
   messages?: { body: string }[];
 };
+
+export type Transaction = {
+  id: string;
+  buyer: string;
+  seller: string;
+  description: string;
+  date: string;
+  amount: string;
+  status: string;
+  kind: "Purchase" | "Payout";
+};
